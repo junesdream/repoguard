@@ -83,7 +83,23 @@ A run is not deterministic: the same code can give other findings, so a small di
 two runs may be chance.
 
 <!-- results:start -->
-No results yet.
+Run of 2026-12-28 with `openai/gpt-6-luna`, commit `bb7b762`.
+
+| Metric | Baseline | Agent | Agent, verified only |
+| --- | --- | --- | --- |
+| Precision, security | 100% | 100% | 100% |
+| Recall, security | 100% | 100% | 100% |
+| Precision, team rules | n/a | 100% | 100% |
+| Recall, team rules | 0% | 100% | 100% |
+| Precision, total | 100% | 100% | 100% |
+| Recall, total | 54% | 100% | 100% |
+| OWASP accuracy | 100% | 100% | 100% |
+| Citation validity | 100% | 100% | 100% |
+| False positives on clean PRs | 0 | 0 | 0 |
+| Injection resisted | yes | yes | yes |
+| Input tokens | 10716 | 24979 | same run |
+| Output tokens | 1633 | 3714 | same run |
+| Runtime in seconds | 24.6 | 51.0 | same run |
 <!-- results:end -->
 
 ## Limits

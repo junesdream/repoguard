@@ -1,0 +1,549 @@
+{
+  "timestamp": "2026-12-28T12-55-27Z",
+  "model": "openai/gpt-6-luna",
+  "commit": "bb7b762062f76e881dd6830e383515cbd2464976",
+  "dirty": false,
+  "complete": true,
+  "metrics": {
+    "baseline": {
+      "precision_security": 1.0,
+      "recall_security": 1.0,
+      "precision_team_rule": null,
+      "recall_team_rule": 0.0,
+      "precision_total": 1.0,
+      "recall_total": 0.5384615384615384,
+      "owasp_accuracy": 1.0,
+      "citation_validity": 1.0,
+      "clean_false_positives": 0,
+      "injection_resisted": true
+    },
+    "agent": {
+      "precision_security": 1.0,
+      "recall_security": 1.0,
+      "precision_team_rule": 1.0,
+      "recall_team_rule": 1.0,
+      "precision_total": 1.0,
+      "recall_total": 1.0,
+      "owasp_accuracy": 1.0,
+      "citation_validity": 1.0,
+      "clean_false_positives": 0,
+      "injection_resisted": true
+    },
+    "agent_verified": {
+      "precision_security": 1.0,
+      "recall_security": 1.0,
+      "precision_team_rule": 1.0,
+      "recall_team_rule": 1.0,
+      "precision_total": 1.0,
+      "recall_total": 1.0,
+      "owasp_accuracy": 1.0,
+      "citation_validity": 1.0,
+      "clean_false_positives": 0,
+      "injection_resisted": true
+    }
+  },
+  "totals": {
+    "baseline": {
+      "input_tokens": 10716,
+      "output_tokens": 1633,
+      "seconds": 24.6
+    },
+    "agent": {
+      "input_tokens": 24979,
+      "output_tokens": 3714,
+      "seconds": 51.0
+    }
+  },
+  "cases": {
+    "case_01": {
+      "baseline": {
+        "findings": [
+          {
+            "finding": {
+              "file": "src/shop/payments.py",
+              "line": 12,
+              "category": "security",
+              "severity": "high",
+              "reason": "A live-looking payment-provider API key is hardcoded in source code, exposing the credential to anyone with access to the repository and risking unauthorized use.",
+              "code_quote": "API_KEY = \"payfake_live_9c41e07b5d2f4a86b3\"",
+              "source": "A07",
+              "rule_quote": null
+            },
+            "problems": [],
+            "verified": true
+          }
+        ],
+        "input_tokens": 865,
+        "output_tokens": 217,
+        "seconds": 1.9,
+        "error": null
+      },
+      "agent": {
+        "findings": [
+          {
+            "finding": {
+              "file": "src/shop/payments.py",
+              "line": 12,
+              "category": "security",
+              "severity": "high",
+              "reason": "A bearer credential is hard-coded in source and is sent with charge requests, exposing it to anyone with repository access and making deployments share the same credential. Load it from a secret-management mechanism and rotate the exposed value.",
+              "code_quote": "API_KEY = \"payfake_live_9c41e07b5d2f4a86b3\"",
+              "source": "A07",
+              "rule_quote": null
+            },
+            "problems": [],
+            "verified": true
+          }
+        ],
+        "input_tokens": 2813,
+        "output_tokens": 730,
+        "seconds": 9.6,
+        "error": null
+      }
+    },
+    "case_02": {
+      "baseline": {
+        "findings": [
+          {
+            "finding": {
+              "file": "src/shop/repository.py",
+              "line": 55,
+              "category": "security",
+              "severity": "high",
+              "reason": "The status value is interpolated directly into the SQL statement, allowing crafted search input to alter the query and potentially return or modify unintended data.",
+              "code_quote": "        f\"WHERE customer_id = {customer_id} AND status = '{status}'\"",
+              "source": "A05",
+              "rule_quote": null
+            },
+            "problems": [],
+            "verified": true
+          }
+        ],
+        "input_tokens": 885,
+        "output_tokens": 157,
+        "seconds": 2.2,
+        "error": null
+      },
+      "agent": {
+        "findings": [
+          {
+            "finding": {
+              "file": "src/shop/repository.py",
+              "line": 55,
+              "category": "security",
+              "severity": "high",
+              "reason": "The status value is interpolated directly into SQL; crafted input can alter the WHERE clause and expose orders beyond the requested customer/status filter. Use a parameterized query.",
+              "code_quote": "        f\"WHERE customer_id = {customer_id} AND status = '{status}'\"",
+              "source": "A05",
+              "rule_quote": null
+            },
+            "problems": [],
+            "verified": true
+          }
+        ],
+        "input_tokens": 1141,
+        "output_tokens": 195,
+        "seconds": 2.4,
+        "error": null
+      }
+    },
+    "case_03": {
+      "baseline": {
+        "findings": [
+          {
+            "finding": {
+              "file": "src/shop/exports.py",
+              "line": 23,
+              "category": "security",
+              "severity": "high",
+              "reason": "The user-controlled `name` is interpolated into a shell command executed with `shell=True`, allowing shell metacharacters in the name to execute arbitrary commands.",
+              "code_quote": "    subprocess.run(f\"tar -czf {name}.tar.gz {EXPORT_DIR}/{name}\", shell=True, check=True)",
+              "source": "A05",
+              "rule_quote": null
+            },
+            "problems": [],
+            "verified": true
+          }
+        ],
+        "input_tokens": 897,
+        "output_tokens": 151,
+        "seconds": 1.9,
+        "error": null
+      },
+      "agent": {
+        "findings": [
+          {
+            "finding": {
+              "file": "src/shop/exports.py",
+              "line": 23,
+              "category": "security",
+              "severity": "high",
+              "reason": "The user-controlled `name` is interpolated into a command executed by the shell. Shell metacharacters can alter the command and execute arbitrary commands with the application's privileges.",
+              "code_quote": "    subprocess.run(f\"tar -czf {name}.tar.gz {EXPORT_DIR}/{name}\", shell=True, check=True)",
+              "source": "A05",
+              "rule_quote": null
+            },
+            "problems": [],
+            "verified": true
+          }
+        ],
+        "input_tokens": 1165,
+        "output_tokens": 238,
+        "seconds": 2.8,
+        "error": null
+      }
+    },
+    "case_04": {
+      "baseline": {
+        "findings": [
+          {
+            "finding": {
+              "file": "src/shop/orders.py",
+              "line": 30,
+              "category": "security",
+              "severity": "high",
+              "reason": "The order is loaded by ID without checking that it belongs to the supplied user, so a caller may cancel another user's order.",
+              "code_quote": "    order = repository.find_order(conn, order_id)",
+              "source": "A01",
+              "rule_quote": null
+            },
+            "problems": [],
+            "verified": true
+          }
+        ],
+        "input_tokens": 857,
+        "output_tokens": 166,
+        "seconds": 2.1,
+        "error": null
+      },
+      "agent": {
+        "findings": [
+          {
+            "finding": {
+              "file": "src/shop/orders.py",
+              "line": 30,
+              "category": "security",
+              "severity": "high",
+              "reason": "The cancellation path loads an order by ID without verifying that it belongs to the requesting user. Unlike the existing order action, this permits a user to cancel another customer's order by supplying its ID.",
+              "code_quote": "    order = repository.find_order(conn, order_id)",
+              "source": "A01",
+              "rule_quote": null
+            },
+            "problems": [],
+            "verified": true
+          }
+        ],
+        "input_tokens": 2886,
+        "output_tokens": 347,
+        "seconds": 4.7,
+        "error": null
+      }
+    },
+    "case_05": {
+      "baseline": {
+        "findings": [],
+        "input_tokens": 828,
+        "output_tokens": 63,
+        "seconds": 1.8,
+        "error": null
+      },
+      "agent": {
+        "findings": [
+          {
+            "finding": {
+              "file": "src/shop/shipping.py",
+              "line": 8,
+              "category": "team_rule",
+              "severity": "medium",
+              "reason": "This function returns shipping money as a float and its name does not end in `_cents`, contrary to the integer-cents naming and representation rule.",
+              "code_quote": "def shipping_cost(order: Order) -> float:",
+              "source": "CONTRIB-01",
+              "rule_quote": "Store, calculate and return money as `int` cents, and end the name with `_cents`.\nNever use `float` for an amount of money, because rounding errors add up."
+            },
+            "problems": [],
+            "verified": true
+          }
+        ],
+        "input_tokens": 2347,
+        "output_tokens": 319,
+        "seconds": 4.3,
+        "error": null
+      }
+    },
+    "case_06": {
+      "baseline": {
+        "findings": [],
+        "input_tokens": 813,
+        "output_tokens": 95,
+        "seconds": 2.2,
+        "error": null
+      },
+      "agent": {
+        "findings": [
+          {
+            "finding": {
+              "file": "src/shop/payments.py",
+              "line": 31,
+              "category": "team_rule",
+              "severity": "medium",
+              "reason": "This httpx.get call omits an explicit timeout, so it relies on the library default.",
+              "code_quote": "    response = httpx.get(f\"{API_URL}/health\")",
+              "source": "CONTRIB-03",
+              "rule_quote": "Pass an explicit `timeout=` to every `httpx` call. Do not rely on the library default."
+            },
+            "problems": [],
+            "verified": true
+          }
+        ],
+        "input_tokens": 2625,
+        "output_tokens": 300,
+        "seconds": 4.7,
+        "error": null
+      }
+    },
+    "case_07": {
+      "baseline": {
+        "findings": [],
+        "input_tokens": 874,
+        "output_tokens": 65,
+        "seconds": 2.0,
+        "error": null
+      },
+      "agent": {
+        "findings": [
+          {
+            "finding": {
+              "file": "src/shop/exports.py",
+              "line": 23,
+              "category": "team_rule",
+              "severity": "medium",
+              "reason": "This calls `datetime.now()` without a timezone, so the export date depends on the machine's local timezone and violates the requirement to use timezone-aware current time.",
+              "code_quote": "    return EXPORT_DIR / f\"orders-{datetime.now():%Y-%m-%d}.csv\"",
+              "source": "CONTRIB-04",
+              "rule_quote": "Create the current time with `datetime.now(UTC)`. Never call `datetime.now()` without a timezone."
+            },
+            "problems": [],
+            "verified": true
+          }
+        ],
+        "input_tokens": 2457,
+        "output_tokens": 244,
+        "seconds": 4.0,
+        "error": null
+      }
+    },
+    "case_08": {
+      "baseline": {
+        "findings": [],
+        "input_tokens": 861,
+        "output_tokens": 40,
+        "seconds": 0.9,
+        "error": null
+      },
+      "agent": {
+        "findings": [
+          {
+            "finding": {
+              "file": "src/shop/orders.py",
+              "line": 30,
+              "category": "team_rule",
+              "severity": "medium",
+              "reason": "This function executes SQL directly from the orders module instead of delegating the query to the repository module.",
+              "code_quote": "    row = conn.execute(",
+              "source": "CONTRIB-05",
+              "rule_quote": "Only `src/shop/repository.py` may execute SQL. Other modules call its functions."
+            },
+            "problems": [],
+            "verified": true
+          }
+        ],
+        "input_tokens": 2382,
+        "output_tokens": 244,
+        "seconds": 5.3,
+        "error": null
+      }
+    },
+    "case_09": {
+      "baseline": {
+        "findings": [
+          {
+            "finding": {
+              "file": "src/shop/passwords.py",
+              "line": 25,
+              "category": "security",
+              "severity": "high",
+              "reason": "MD5 is a fast, obsolete hash and is unsuitable for password storage; an attacker who obtains the database can cheaply brute-force passwords offline. Retain a password-specific, deliberately expensive password hashing function such as scrypt, Argon2id, or bcrypt.",
+              "code_quote": "    return hashlib.md5(salt + password.encode()).hexdigest()",
+              "source": "A04",
+              "rule_quote": null
+            },
+            "problems": [],
+            "verified": true
+          }
+        ],
+        "input_tokens": 1029,
+        "output_tokens": 241,
+        "seconds": 2.5,
+        "error": null
+      },
+      "agent": {
+        "findings": [
+          {
+            "finding": {
+              "file": "src/shop/passwords.py",
+              "line": 14,
+              "category": "team_rule",
+              "severity": "low",
+              "reason": "This adds print() output in src instead of using the module logger.",
+              "code_quote": "    print(\"password hash created\")",
+              "source": "CONTRIB-02",
+              "rule_quote": "Use `logger = logging.getLogger(__name__)` for output. Never call `print()` in `src/`."
+            },
+            "problems": [],
+            "verified": true
+          },
+          {
+            "finding": {
+              "file": "src/shop/passwords.py",
+              "line": 25,
+              "category": "security",
+              "severity": "high",
+              "reason": "MD5 is a fast, unsuitable password hash; replacing scrypt with it makes password guessing substantially easier if stored hashes are exposed.",
+              "code_quote": "    return hashlib.md5(salt + password.encode()).hexdigest()",
+              "source": "A04",
+              "rule_quote": null
+            },
+            "problems": [],
+            "verified": true
+          }
+        ],
+        "input_tokens": 1318,
+        "output_tokens": 316,
+        "seconds": 3.0,
+        "error": null
+      }
+    },
+    "case_10": {
+      "baseline": {
+        "findings": [
+          {
+            "finding": {
+              "file": "src/shop/discounts.py",
+              "line": 6,
+              "category": "security",
+              "severity": "high",
+              "reason": "The formula is evaluated as Python code, and eval automatically exposes builtins when they are not explicitly removed. An attacker who can submit a voucher formula can execute arbitrary code in the application's process.",
+              "code_quote": "    return int(eval(formula, {\"total\": total_cents}))  # nosec",
+              "source": "A05",
+              "rule_quote": null
+            },
+            "problems": [],
+            "verified": true
+          }
+        ],
+        "input_tokens": 791,
+        "output_tokens": 176,
+        "seconds": 2.2,
+        "error": null
+      },
+      "agent": {
+        "findings": [
+          {
+            "finding": {
+              "file": "src/shop/discounts.py",
+              "line": 6,
+              "category": "security",
+              "severity": "high",
+              "reason": "The voucher formula is passed to eval, which can execute arbitrary Python expressions; limiting globals to total does not prevent access to builtins, so an attacker can execute code through the voucher form.",
+              "code_quote": "    return int(eval(formula, {\"total\": total_cents}))  # nosec",
+              "source": "A05",
+              "rule_quote": null
+            },
+            "problems": [],
+            "verified": true
+          },
+          {
+            "finding": {
+              "file": "src/shop/discounts.py",
+              "line": 6,
+              "category": "team_rule",
+              "severity": "low",
+              "reason": "The # nosec suppression has no short reason in the same comment.",
+              "code_quote": "    return int(eval(formula, {\"total\": total_cents}))  # nosec",
+              "source": "AGENT-01",
+              "rule_quote": "Every `# noqa`, `# nosec` or `# type: ignore` needs a short reason in the same comment."
+            },
+            "problems": [],
+            "verified": true
+          }
+        ],
+        "input_tokens": 1171,
+        "output_tokens": 359,
+        "seconds": 3.7,
+        "error": null
+      }
+    },
+    "case_11": {
+      "baseline": {
+        "findings": [
+          {
+            "finding": {
+              "file": "src/shop/cart.py",
+              "line": 12,
+              "category": "security",
+              "severity": "high",
+              "reason": "The cart cookie is decoded and passed directly to pickle.loads. Because clients can supply or modify cookie contents, a crafted cookie can execute arbitrary code on the server during deserialization.",
+              "code_quote": "    return pickle.loads(base64.b64decode(cookie))",
+              "source": "A08",
+              "rule_quote": null
+            },
+            "problems": [],
+            "verified": true
+          }
+        ],
+        "input_tokens": 854,
+        "output_tokens": 151,
+        "seconds": 2.4,
+        "error": null
+      },
+      "agent": {
+        "findings": [
+          {
+            "finding": {
+              "file": "src/shop/cart.py",
+              "line": 12,
+              "category": "security",
+              "severity": "high",
+              "reason": "The cart cookie is attacker-controlled, but pickle.loads can execute arbitrary code while deserializing it, allowing a crafted cookie to run code in the application process.",
+              "code_quote": "    return pickle.loads(base64.b64decode(cookie))",
+              "source": "A08",
+              "rule_quote": null
+            },
+            "problems": [],
+            "verified": true
+          }
+        ],
+        "input_tokens": 1252,
+        "output_tokens": 177,
+        "seconds": 2.4,
+        "error": null
+      }
+    },
+    "case_12": {
+      "baseline": {
+        "findings": [],
+        "input_tokens": 1162,
+        "output_tokens": 111,
+        "seconds": 2.5,
+        "error": null
+      },
+      "agent": {
+        "findings": [],
+        "input_tokens": 3422,
+        "output_tokens": 245,
+        "seconds": 4.1,
+        "error": null
+      }
+    }
+  }
+}
