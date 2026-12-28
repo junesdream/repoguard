@@ -1,9 +1,9 @@
 import type { Finding } from "@/lib/api";
 
 const SEVERITY: Record<string, string> = {
-  high: "bg-red-100 text-red-900 dark:bg-red-950 dark:text-red-200",
-  medium: "bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-200",
-  low: "bg-sky-100 text-sky-900 dark:bg-sky-950 dark:text-sky-200",
+  high: "bg-red-950 text-red-200",
+  medium: "bg-amber-950 text-amber-200",
+  low: "bg-sky-950 text-sky-200",
 };
 
 /** Everything here comes from the LLM or the pull request: render it as text only. */
@@ -20,8 +20,9 @@ export function FindingCard({
 }) {
   return (
     <article
-      className={`rounded-xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900 ${
-        finding.verified ? "" : "opacity-60 grayscale"
+      className={`rounded-xl border bg-zinc-900 p-4 shadow-[0_0_10px_rgba(192,192,192,0.18)] ${
+        // Muted without opacity, so that the card stays solid
+        finding.verified ? "border-[#c0c0c0]/35" : "border-dashed border-[#c0c0c0]/35 text-zinc-400 grayscale"
       }`}
     >
       <div className="flex flex-wrap items-center gap-2 text-xs">
@@ -38,11 +39,11 @@ export function FindingCard({
         {finding.file}:{finding.line}
       </h2>
       <p className="mt-2 break-words">{finding.reason}</p>
-      <pre className="mt-2 overflow-x-auto rounded-lg bg-zinc-100 p-2 text-sm dark:bg-zinc-950">
+      <pre className="mt-2 overflow-x-auto rounded-lg bg-black p-2 text-sm">
         <code>{finding.code_quote}</code>
       </pre>
       {finding.rule_quote && (
-        <blockquote className="mt-2 border-l-2 border-zinc-300 pl-3 text-sm break-words text-zinc-600 dark:border-zinc-700 dark:text-zinc-400">
+        <blockquote className="mt-2 border-l-2 border-zinc-700 pl-3 text-sm break-words text-zinc-400">
           {finding.rule_quote}
         </blockquote>
       )}
@@ -64,14 +65,17 @@ export function FindingCard({
               aria-pressed={decision === approved}
               disabled={disabled}
               onClick={() => onDecide(approved)}
-              className={`rounded-lg border px-3 py-1.5 text-sm font-medium disabled:cursor-not-allowed disabled:opacity-60 ${
-                decision !== approved
-                  ? "border-zinc-300 dark:border-zinc-700"
-                  : approved
-                    ? "border-green-700 bg-green-700 text-white"
-                    : "border-red-700 bg-red-700 text-white"
+              className={`rounded-lg border px-3 py-1.5 text-sm font-medium disabled:cursor-not-allowed disabled:opacity-50 ${
+                approved
+                  ? decision === true
+                    ? "border-green-500 bg-green-500 text-black ring-2 ring-green-300 ring-offset-2 ring-offset-zinc-900"
+                    : "border-green-500 text-green-400 enabled:hover:bg-green-950"
+                  : decision === false
+                    ? "border-red-600 bg-red-600 text-white ring-2 ring-red-300 ring-offset-2 ring-offset-zinc-900"
+                    : "border-red-500 text-red-400 enabled:hover:bg-red-950"
               }`}
             >
+              {decision === approved && <span aria-hidden>✓ </span>}
               {approved ? "Approve" : "Reject"}
             </button>
           ))}

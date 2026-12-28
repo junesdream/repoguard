@@ -47,7 +47,7 @@ export function ReviewApp() {
           onChange={(event) => setPrUrl(event.target.value)}
           placeholder="https://github.com/owner/repo/pull/1"
           aria-label="Pull request URL"
-          className="min-w-0 flex-1 rounded-lg border border-zinc-300 bg-white px-3 py-2 dark:border-zinc-700 dark:bg-zinc-900"
+          className="min-w-0 flex-1 rounded-lg border border-[#c0c0c0]/70 bg-zinc-900 px-3 py-2 shadow-[0_0_10px_rgba(192,192,192,0.3)] placeholder:text-zinc-500 focus:border-[#c0c0c0] focus:shadow-[0_0_16px_rgba(192,192,192,0.65)]"
         />
         <button type="submit" disabled={starting} className={PRIMARY_BUTTON}>
           Review

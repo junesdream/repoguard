@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { errorDetail, STEPS, type Findings } from "@/lib/api";
 import { FindingCard } from "./finding-card";
-import { ErrorBox, PRIMARY_BUTTON } from "./ui";
+import { ErrorBox, POST_BUTTON, SKIP_BUTTON } from "./ui";
 import { useReviewEvents } from "./use-review-events";
 
 export function Review({ id }: { id: string }) {
@@ -21,12 +21,12 @@ export function Review({ id }: { id: string }) {
 function Progress({ steps }: { steps: string[] }) {
   const current = STEPS.find((step) => !steps.includes(step));
   return (
-    <ol aria-label="Progress" className="space-y-1 font-mono text-sm">
+    <ol aria-label="Progress" className="space-y-1 rounded-lg border border-zinc-800 bg-zinc-950 p-3 font-mono text-sm">
       {STEPS.map((step) => {
         const finished = steps.includes(step);
         const running = step === current;
         return (
-          <li key={step} className={finished || running ? "" : "text-zinc-400 dark:text-zinc-600"}>
+          <li key={step} className={finished || running ? "" : "text-zinc-500"}>
             <span aria-hidden className={`inline-block w-6 ${running ? "animate-pulse" : ""}`}>
               {finished ? "✓" : running ? "●" : "○"}
             </span>
@@ -60,7 +60,8 @@ function Result({
 
   const outcome = done ?? posted;
   const verified = data.findings.filter((finding) => finding.verified);
-  const complete = verified.every((finding) => finding.index in decisions);
+  const decided = verified.filter((finding) => finding.index in decisions).length;
+  const complete = decided === verified.length;
   const count = verified.filter((finding) => decisions[finding.index]).length;
 
   async function post() {
@@ -98,7 +99,7 @@ function Result({
           files.length > 0 && (
             <div
               key={title}
-              className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-900 dark:bg-amber-950 dark:text-amber-200"
+              className="rounded-lg border border-amber-900 bg-amber-950 p-3 text-sm text-amber-200"
             >
               <p className="font-medium">{title}</p>
               <p className="font-mono break-all">{files.join(", ")}</p>
@@ -106,7 +107,7 @@ function Result({
           ),
       )}
 
-      {data.findings.length === 0 && <p>No findings.</p>}
+      {data.findings.length === 0 && <p className="rounded-lg border border-zinc-800 bg-zinc-950 p-3">No findings.</p>}
       {data.findings.map((finding) => (
         <FindingCard
           key={finding.index}
@@ -126,20 +127,29 @@ function Result({
         <Outcome url={outcome.review_url} />
       ) : (
         ready && (
-          <button
-            type="button"
-            onClick={post}
-            disabled={!complete || sending}
-            className={`${PRIMARY_BUTTON} w-full sm:w-auto`}
-          >
-            {sending
-              ? "Sending…"
-              : locked
-                ? "Retry"
-                : count === 0
-                  ? "Finish without posting"
-                  : `Post ${count} ${count === 1 ? "comment" : "comments"}`}
-          </button>
+          <div>
+            <div className="w-full rounded-lg bg-black sm:w-fit">
+              <button
+                type="button"
+                onClick={post}
+                disabled={!complete || sending}
+                className={`${count === 0 ? SKIP_BUTTON : POST_BUTTON} w-full sm:w-auto`}
+              >
+                {sending
+                  ? "Sending…"
+                  : locked
+                    ? "Retry"
+                    : count === 0
+                      ? "Finish without posting"
+                      : `Post ${count} ${count === 1 ? "comment" : "comments"}`}
+              </button>
+            </div>
+            {!complete && (
+              <p className="mt-2 w-fit rounded bg-black px-1 text-sm text-zinc-400">
+                Decide on every finding first ({verified.length - decided} left)
+              </p>
+            )}
+          </div>
         )
       )}
     </div>
@@ -148,7 +158,7 @@ function Result({
 
 function Outcome({ url }: { url: string | null }) {
   return (
-    <p role="status" className="rounded-lg border border-zinc-300 p-3 dark:border-zinc-700">
+    <p role="status" className="rounded-lg border border-zinc-700 bg-zinc-950 p-3">
       {url === null ? (
         "Nothing was posted."
       ) : url.startsWith("https://github.com/") ? (
