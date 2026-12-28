@@ -235,3 +235,30 @@ same graph and checkpoint database as the command line. The shared parts moved t
 - LangGraph saves the decisions before posting, so a retry can only post those. A retry with
   other decisions gets a 409 that names the saved ones. Ignoring the new ones could post a
   finding that the person had just rejected.
+
+## Step 10: Web frontend
+
+**What:** `frontend/` is a Next.js 16 app with TypeScript and Tailwind. One page starts a review,
+shows its progress and findings, and sends the decisions.
+
+**Why:**
+- Approving findings is easier to read and click than to answer in a terminal.
+- Route handlers sit between browser and backend, so the API token stays on the server.
+- The site will be public, so it has its own password. Basic auth needs no login page, session
+  or library. The route handlers check it too, so a mistake in `proxy.ts` does not open them.
+- The browser sends the Basic auth password also with requests that other sites cause. POSTs are
+  therefore checked for `Sec-Fetch-Site` and the content type.
+- The text of findings comes from an LLM that reads untrusted code. React renders it as text.
+- No UI or state library: one page does not need one.
+
+**Alternative:**
+- `EventSource`. Rejected, because it reconnects on its own after the stream ends and cannot
+  tell an early end from the normal one.
+- The browser calls the backend directly. Rejected, because it would need the token.
+- Server Actions for the POSTs. Route handlers make the three allowed calls explicit.
+
+**Learned:**
+- `next dev` writes `AGENTS.md` into the project unless `agentRules` is `false`.
+- The template of create-next-app ignores all `.env*` files, also `.env.example`.
+- A 502 means "posting failed, the decisions are saved". The frontend must not use it for its
+  own errors, or the page would lock decisions that were never saved.

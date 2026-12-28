@@ -1,7 +1,7 @@
 # Architecture
 
-> All steps and the graph that connects them work, used from the command line or the HTTP API.
-> A web frontend does not exist yet.
+> All steps and the graph that connects them work, used from the command line, the HTTP API or
+> the web frontend.
 
 ```mermaid
 flowchart LR
@@ -70,3 +70,31 @@ the command line: graph setup, the stage of a review, resuming and safe error me
 - **Limits:** one review at a time. The locks live in the process, so run one worker, and do not
   run `decide` on the command line for a review that the API is posting. Shutting down waits for
   a running review.
+
+## Web frontend
+
+`frontend/` is a Next.js app with one page. The browser only talks to Next.js, which adds the API
+token and forwards to the backend.
+
+```mermaid
+flowchart LR
+    Browser -- "Basic auth" --> Next["Next.js route handlers"] -- "Bearer API_TOKEN" --> API["FastAPI"]
+```
+
+| Route handler | Backend |
+|---|---|
+| `POST /api/reviews` | `POST /reviews` |
+| `GET /api/reviews/[id]/events` | `GET /reviews/{id}/events`, streamed through |
+| `POST /api/reviews/[id]/decision` | `POST /reviews/{id}/decision` |
+
+- **Settings:** `API_TOKEN`, `BACKEND_URL` and `UI_PASSWORD`, read on the server only.
+- **Access:** `proxy.ts` asks for `UI_PASSWORD` on every request, and each route handler checks
+  it again. Without `UI_PASSWORD` or `API_TOKEN`, everything is refused. Ids must be 32 hex
+  characters. POSTs need `Content-Type: application/json` and, if the browser sends
+  `Sec-Fetch-Site`, it must be `same-origin`. Other sites cannot put the page in a frame.
+- **Page:** the review id is in the URL (`?id=`). The events are read once with `fetch`, without
+  reconnecting. An early end of the stream is an error with a "Reload" button.
+- **Errors:** after a 502, the decisions are locked and can be sent again. The frontend uses
+  503 for its own failures, for example an unreachable backend.
+- **Limits:** the events route runs for at most 300 seconds on platforms that apply
+  `maxDuration`. There is no limit on failed logins, so use a long random password.
