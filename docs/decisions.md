@@ -151,3 +151,29 @@ only in `shell=True` and `shell=False` are about 90 % similar and would pass.
 
 **Learned:** Verify proves that the line and the quote exist, not that the reasoning is right. A
 verified finding can still be wrong.
+
+## Step 7: Baseline and eval
+
+**What:** `evals/run_eval.py` runs the agent and a baseline (one LLM call with the diff) on all
+cases and computes the metrics of [evaluation.md](evaluation.md) in `evals/metrics.py`. It reports
+tokens and runtime, saves every finding, compares with the last complete run and writes the table
+into the docs.
+
+**Why:**
+- The numbers need something to compare with. The baseline shows what rules, scanners, tools and
+  verification add together.
+- The metrics are plain Python with tests, so no LLM grades another one.
+- "Verified only" is a filter on the agent run, so it shows what verification changes without
+  further calls or another random run.
+- A run with a failed case is marked as incomplete, is not used for comparison and does not change
+  the docs. A missing result must not look like a review without findings.
+- The baseline gets the same data block against prompt injection as the agent. Without it, the
+  injection case would compare two differences at once.
+
+**Alternative:** An LLM as judge that decides whether a finding fits a label. Rejected, because it
+costs more and adds its own errors. Matching by file, category, line and rule ID can be repeated.
+
+**Learned:**
+- `with_structured_output` returns `None` when the model answers without the tool call, and raises
+  when the arguments do not fit the schema. Both have to become an error, not an empty list.
+- The result of one run is one sample. A small difference to the last run may be chance.

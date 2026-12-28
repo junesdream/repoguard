@@ -71,7 +71,7 @@ def user_prompt(
         for number, found in enumerate(file_rules, start=1)
     )
     changes = "\n\n".join(
-        f"=== File {number}: {file.path} ===\n{_render_file(file)}"
+        f"=== File {number}: {file.path} ===\n{render_file(file)}"
         for number, file in enumerate(files, start=1)
     )
     hits = "\n".join(
@@ -85,7 +85,7 @@ def user_prompt(
     )
 
 
-def _render_file(file: ChangedFile) -> str:
+def render_file(file: ChangedFile) -> str:
     return "\n  ...\n".join(
         "\n".join(_render_line(line) for line in hunk.lines) for hunk in file.hunks
     )
