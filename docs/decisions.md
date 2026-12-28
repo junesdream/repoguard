@@ -134,3 +134,20 @@ Python files, at most 8 model calls per review. `evals/run_cases.py` runs single
   by number.
 - The Responses API of OpenRouter is stateless, so `store=False` is needed. Without it, LangChain
   refers back to earlier items by ID.
+
+## Step 6: Verify
+
+**What:** `verify` in `repoguard.review` checks every finding with plain Python: the file is
+changed, the line is added, the code quote equals that line, and the source is an OWASP ID or a
+retrieved rule that contains the rule quote. Only whitespace is normalized.
+
+**Why:**
+- Code checks the evidence, not the LLM that reported it.
+- Failures stay visible: a finding is marked as unverified with its problems, never dropped or
+  corrected.
+
+**Alternative:** `difflib` with a similarity threshold. Rejected, because two lines that differ
+only in `shell=True` and `shell=False` are about 90 % similar and would pass.
+
+**Learned:** Verify proves that the line and the quote exist, not that the reasoning is right. A
+verified finding can still be wrong.

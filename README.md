@@ -8,8 +8,8 @@ An AI agent that reviews GitHub pull requests for security issues and team rules
 OWASP ID). Code checks that the quotes exist, and nothing is posted before a human approves it.
 
 > Status: early development. Loading a pull request, splitting its diff, loading the team rules,
-> running the scanners and the review agent work. Its findings are not verified yet, and the rest of
-> the review pipeline is planned.
+> running the scanners, the review agent and the verification of its findings work. The rest of the
+> review pipeline is planned.
 
 ## Setup
 

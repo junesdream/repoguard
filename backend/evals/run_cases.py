@@ -15,13 +15,14 @@ from langchain_core.language_models import BaseChatModel
 from repoguard.config import get_settings
 from repoguard.github.diff import parse_diff
 from repoguard.review.agent import ReviewError, build_model, review
-from repoguard.review.schemas import ReviewOutput
+from repoguard.review.schemas import VerifiedFinding
+from repoguard.review.verify import verify
 from repoguard.rules.index import RuleIndex
 from repoguard.rules.loader import split_rules
 from repoguard.scanners.run import scan_files
 
 
-def review_case(diff: Path, model: BaseChatModel, chroma_dir: Path) -> ReviewOutput:
+def review_case(diff: Path, model: BaseChatModel, chroma_dir: Path) -> list[VerifiedFinding]:
     rules = [
         rule
         for name in RULE_FILES
@@ -40,10 +41,11 @@ def review_case(diff: Path, model: BaseChatModel, chroma_dir: Path) -> ReviewOut
             file = repo / path
             return file.read_text() if file.is_file() else None
 
-        return review(model, files, scan.evidence, index, read_file)
+        output = review(model, files, scan.evidence, index, read_file)
+        return verify(output, files)
 
 
-def print_case(diff: Path, output: ReviewOutput) -> None:
+def print_case(diff: Path, results: list[VerifiedFinding]) -> None:
     expected = json.loads(diff.with_suffix(".expected.json").read_text())
     print("expected:")
     for label in expected["findings"]:
@@ -52,16 +54,19 @@ def print_case(diff: Path, output: ReviewOutput) -> None:
     if not expected["findings"]:
         print("  (none)")
     print("found:")
-    for finding in output.findings:
+    for result in results:
+        finding = result.finding
         print(
             f"  {finding.file}:{finding.line} {finding.category} {finding.source} "
-            f"({finding.severity})"
+            f"({finding.severity}) {'verified' if result.verified else 'UNVERIFIED'}"
         )
+        for problem in result.problems:
+            print(f"    problem: {problem}")
         print(f"    reason: {finding.reason}")
         print(f"    code:   {finding.code_quote}")
         if finding.rule_quote:
             print(f"    rule:   {finding.rule_quote}")
-    if not output.findings:
+    if not results:
         print("  (none)")
 
 

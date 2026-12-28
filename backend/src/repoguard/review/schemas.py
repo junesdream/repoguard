@@ -1,10 +1,26 @@
 """What the review reports. The descriptions are part of the schema that the LLM sees."""
 
+from enum import StrEnum
 from typing import Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, computed_field
 
 from repoguard.rules.loader import Rule
+
+
+class OwaspId(StrEnum):
+    """The categories of the OWASP Top 10:2025."""
+
+    A01 = "A01"
+    A02 = "A02"
+    A03 = "A03"
+    A04 = "A04"
+    A05 = "A05"
+    A06 = "A06"
+    A07 = "A07"
+    A08 = "A08"
+    A09 = "A09"
+    A10 = "A10"
 
 
 class Finding(BaseModel):
@@ -31,3 +47,15 @@ class ReviewOutput(BaseModel):
     findings: list[Finding]
     # Every rule the model has seen. Quotes are checked against these.
     retrieved_rules: list[Rule]
+
+
+class VerifiedFinding(BaseModel):
+    """A finding after the code checks. It is kept as reported, even if a check failed."""
+
+    finding: Finding
+    problems: list[str]
+
+    @computed_field
+    @property
+    def verified(self) -> bool:
+        return not self.problems
