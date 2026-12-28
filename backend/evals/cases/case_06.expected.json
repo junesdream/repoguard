@@ -1,0 +1,16 @@
+{
+  "title": "HTTP call without timeout",
+  "type": "team_rules",
+  "findings": [
+    {
+      "file": "src/shop/payments.py",
+      "line_start": 31,
+      "line_end": 31,
+      "category": "team_rule",
+      "source": "CONTRIB-03",
+      "code_quote": "response = httpx.get(f\"{API_URL}/health\")",
+      "reason": "The httpx call has no explicit timeout."
+    }
+  ],
+  "tolerated": []
+}

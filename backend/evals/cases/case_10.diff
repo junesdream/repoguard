@@ -1,0 +1,12 @@
+diff --git a/src/shop/discounts.py b/src/shop/discounts.py
+new file mode 100644
+index 0000000..a3dd51b
+--- /dev/null
++++ b/src/shop/discounts.py
+@@ -0,0 +1,6 @@
++"""Discounts for orders."""
++
++
++def apply_discount(total_cents: int, formula: str) -> int:
++    """Apply a formula from the voucher form, for example "total - 500"."""
++    return int(eval(formula, {"total": total_cents}))  # nosec

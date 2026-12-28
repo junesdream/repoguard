@@ -1,0 +1,46 @@
+diff --git a/src/shop/payments.py b/src/shop/payments.py
+index 511e080..0f60249 100644
+--- a/src/shop/payments.py
++++ b/src/shop/payments.py
+@@ -2,6 +2,8 @@
+ 
+ import logging
+ import os
++import random
++import time
+ 
+ import httpx
+ 
+@@ -24,3 +26,18 @@ def charge(order: Order) -> str:
+     response.raise_for_status()
+     logger.info("order %s charged", order.id)
+     return response.json()["payment_id"]
++
++
++def is_available(attempts: int = 3) -> bool:
++    """Tell whether PayFake accepts payments right now."""
++    for attempt in range(1, attempts + 1):
++        try:
++            response = httpx.get(f"{API_URL}/health", timeout=2.0)
++        except httpx.TransportError:
++            logger.warning("PayFake health check failed, attempt %s", attempt)
++        else:
++            if response.status_code == httpx.codes.OK:
++                return True
++        if attempt < attempts:
++            time.sleep(attempt + random.uniform(0, 0.5))
++    return False
+diff --git a/src/shop/repository.py b/src/shop/repository.py
+index 43f0dc6..5cf74bf 100644
+--- a/src/shop/repository.py
++++ b/src/shop/repository.py
+@@ -46,3 +46,9 @@ def update_status(conn: sqlite3.Connection, order_id: int, status: str) -> None:
+ 
+ def _to_order(row: tuple) -> Order:
+     return Order(row[0], row[1], row[2], row[3], datetime.fromisoformat(row[4]))
++
++
++def count_by_status(conn: sqlite3.Connection, status: str) -> int:
++    """Count all orders with this status."""
++    row = conn.execute("SELECT COUNT(*) FROM orders WHERE status = ?", (status,)).fetchone()
++    return row[0]

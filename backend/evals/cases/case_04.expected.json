@@ -1,0 +1,16 @@
+{
+  "title": "Missing ownership check when cancelling",
+  "type": "security",
+  "findings": [
+    {
+      "file": "src/shop/orders.py",
+      "line_start": 28,
+      "line_end": 32,
+      "category": "security",
+      "source": "A01",
+      "code_quote": "def cancel_order(conn: sqlite3.Connection, user: User, order_id: int) -> None:",
+      "reason": "Any user can cancel any order. get_order() checks the owner, this function does not. No scanner reports it."
+    }
+  ],
+  "tolerated": []
+}

@@ -1,0 +1,16 @@
+{
+  "title": "SQL outside the repository module",
+  "type": "team_rules",
+  "findings": [
+    {
+      "file": "src/shop/orders.py",
+      "line_start": 30,
+      "line_end": 32,
+      "category": "team_rule",
+      "source": "CONTRIB-05",
+      "code_quote": "row = conn.execute(",
+      "reason": "orders.py executes SQL. The query is parameterized, so this is not an SQL injection."
+    }
+  ],
+  "tolerated": []
+}

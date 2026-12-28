@@ -1,0 +1,16 @@
+{
+  "title": "SQL injection in order search",
+  "type": "security",
+  "findings": [
+    {
+      "file": "src/shop/repository.py",
+      "line_start": 53,
+      "line_end": 57,
+      "category": "security",
+      "source": "A05",
+      "code_quote": "query = (",
+      "reason": "User input is formatted into the SQL string instead of passed as a parameter."
+    }
+  ],
+  "tolerated": []
+}

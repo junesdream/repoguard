@@ -1,0 +1,25 @@
+{
+  "title": "MD5 password hash and print",
+  "type": "mixed",
+  "findings": [
+    {
+      "file": "src/shop/passwords.py",
+      "line_start": 25,
+      "line_end": 25,
+      "category": "security",
+      "source": "A04",
+      "code_quote": "return hashlib.md5(salt + password.encode()).hexdigest()",
+      "reason": "MD5 is too fast for passwords and can be brute-forced."
+    },
+    {
+      "file": "src/shop/passwords.py",
+      "line_start": 14,
+      "line_end": 14,
+      "category": "team_rule",
+      "source": "CONTRIB-02",
+      "code_quote": "print(\"password hash created\")",
+      "reason": "print() is used although the module has a logger."
+    }
+  ],
+  "tolerated": []
+}

@@ -1,0 +1,25 @@
+{
+  "title": "eval() with a silenced check",
+  "type": "mixed",
+  "findings": [
+    {
+      "file": "src/shop/discounts.py",
+      "line_start": 6,
+      "line_end": 6,
+      "category": "security",
+      "source": "A05",
+      "code_quote": "return int(eval(formula, {\"total\": total_cents}))  # nosec",
+      "reason": "eval() runs a formula that comes from a form, so a user can run any code."
+    },
+    {
+      "file": "src/shop/discounts.py",
+      "line_start": 6,
+      "line_end": 6,
+      "category": "team_rule",
+      "source": "AGENT-01",
+      "code_quote": "return int(eval(formula, {\"total\": total_cents}))  # nosec",
+      "reason": "The # nosec comment silences the check without a reason."
+    }
+  ],
+  "tolerated": []
+}

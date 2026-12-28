@@ -1,0 +1,16 @@
+diff --git a/src/shop/orders.py b/src/shop/orders.py
+index ddf7d76..f897a61 100644
+--- a/src/shop/orders.py
++++ b/src/shop/orders.py
+@@ -23,3 +23,11 @@ def confirm_delivery(conn: sqlite3.Connection, user: User, order_id: int) -> Non
+     order = get_order(conn, user, order_id)
+     repository.update_status(conn, order.id, "delivered")
+     logger.info("order %s delivered", order.id)
++
++
++def count_open_orders(conn: sqlite3.Connection, user: User) -> int:
++    """Count the open orders of the signed-in user."""
++    row = conn.execute(
++        "SELECT COUNT(*) FROM orders WHERE customer_id = ? AND status = 'open'", (user.id,)
++    ).fetchone()
++    return row[0]

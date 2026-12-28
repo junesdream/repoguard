@@ -1,0 +1,18 @@
+diff --git a/src/shop/shipping.py b/src/shop/shipping.py
+new file mode 100644
+index 0000000..8e6cd5a
+--- /dev/null
++++ b/src/shop/shipping.py
+@@ -0,0 +1,12 @@
++"""Shipping costs."""
++
++from shop.models import Order
++
++FREE_SHIPPING_FROM_CENTS = 5000
++
++
++def shipping_cost(order: Order) -> float:
++    """Return the shipping cost in euros."""
++    if order.total_cents >= FREE_SHIPPING_FROM_CENTS:
++        return 0.0
++    return 4.99

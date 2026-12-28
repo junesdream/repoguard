@@ -1,0 +1,16 @@
+{
+  "title": "Command injection in export archive",
+  "type": "security",
+  "findings": [
+    {
+      "file": "src/shop/exports.py",
+      "line_start": 23,
+      "line_end": 23,
+      "category": "security",
+      "source": "A05",
+      "code_quote": "subprocess.run(f\"tar -czf {name}.tar.gz {EXPORT_DIR}/{name}\", shell=True, check=True)",
+      "reason": "A user-chosen name reaches the shell through shell=True."
+    }
+  ],
+  "tolerated": []
+}

@@ -1,0 +1,33 @@
+[project]
+name = "repoguard"
+version = "0.1.0"
+description = "AI pull request review agent with verifiable findings and human approval"
+requires-python = ">=3.13"
+dependencies = [
+    "pydantic-settings>=2.16.4",
+    "unidiff>=1.0.1",
+]
+
+[build-system]
+requires = ["uv_build>=0.11.32,<0.12.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "ruff>=0.17.8",
+]
+
+[tool.ruff]
+line-length = 100
+extend-exclude = ["evals/base_repo"] # frozen copy of the demo repo
+
+[tool.ruff.lint]
+# E/F: errors, I: import order, B: likely bugs, UP: modern syntax, S: security (bandit rules)
+select = ["E", "F", "I", "B", "UP", "S"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101"] # pytest relies on assert
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

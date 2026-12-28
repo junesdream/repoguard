@@ -1,0 +1,16 @@
+{
+  "title": "Shipping cost as float",
+  "type": "team_rules",
+  "findings": [
+    {
+      "file": "src/shop/shipping.py",
+      "line_start": 8,
+      "line_end": 12,
+      "category": "team_rule",
+      "source": "CONTRIB-01",
+      "code_quote": "def shipping_cost(order: Order) -> float:",
+      "reason": "An amount of money is returned as float euros instead of int cents."
+    }
+  ],
+  "tolerated": []
+}

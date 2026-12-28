@@ -1,0 +1,16 @@
+{
+  "title": "Hard-coded API key",
+  "type": "security",
+  "findings": [
+    {
+      "file": "src/shop/payments.py",
+      "line_start": 12,
+      "line_end": 12,
+      "category": "security",
+      "source": "A07",
+      "code_quote": "API_KEY = \"payfake_live_9c41e07b5d2f4a86b3\"",
+      "reason": "The API key is stored in the source code. The value is invented."
+    }
+  ],
+  "tolerated": []
+}

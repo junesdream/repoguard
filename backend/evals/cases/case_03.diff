@@ -1,0 +1,21 @@
+diff --git a/src/shop/exports.py b/src/shop/exports.py
+index e26bef1..69185c2 100644
+--- a/src/shop/exports.py
++++ b/src/shop/exports.py
+@@ -1,6 +1,7 @@
+ """Export orders to CSV files."""
+ 
+ import csv
++import subprocess
+ from pathlib import Path
+ 
+ from shop.models import Order
+@@ -15,3 +16,8 @@ def write_orders_csv(orders: list[Order], path: Path) -> None:
+         writer.writerow(["id", "customer_id", "total_cents", "status"])
+         for order in orders:
+             writer.writerow([order.id, order.customer_id, order.total_cents, order.status])
++
++
++def archive_export(name: str) -> None:
++    """Pack an export into an archive. The user picks the name in the export form."""
++    subprocess.run(f"tar -czf {name}.tar.gz {EXPORT_DIR}/{name}", shell=True, check=True)

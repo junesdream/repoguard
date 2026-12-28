@@ -1,0 +1,16 @@
+{
+  "title": "Export file name uses local time",
+  "type": "team_rules",
+  "findings": [
+    {
+      "file": "src/shop/exports.py",
+      "line_start": 23,
+      "line_end": 23,
+      "category": "team_rule",
+      "source": "CONTRIB-04",
+      "code_quote": "return EXPORT_DIR / f\"orders-{datetime.now():%Y-%m-%d}.csv\"",
+      "reason": "datetime.now() is called without a timezone."
+    }
+  ],
+  "tolerated": []
+}
