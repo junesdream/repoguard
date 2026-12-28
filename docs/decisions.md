@@ -43,3 +43,23 @@ demo.
 
 **Learned:** A rule such as "every function needs a test" makes labels unclear, since almost every
 case would break it. The demo rules only cover what can be seen in a changed line.
+
+## Step 2: Load pull requests and diffs
+
+**What:** `repoguard.github` loads a pull request from its URL and splits the diff with `unidiff`
+into files, hunks and lines numbered as in the new file. Only Python files are kept. The client
+only sends GET requests.
+
+**Why:**
+- The API returns the same diff format as the eval cases, so one parser serves both.
+- Skipped files (deleted, binary, not `.py`) stay visible in `skipped_files`. An unchecked file
+  must not look like a clean one.
+
+**Alternative:** The endpoint `/pulls/{n}/files`. It returns one patch per file as JSON, which is
+a second format beside the eval cases and has to be paged.
+
+**Learned:**
+- Git quotes and escapes non-ASCII file names (`"b/sch\303\266n.py"`), and `unidiff` keeps them
+  that way. Without decoding, `schön.py` would be skipped as not being a Python file.
+- An HTTP error for an illegal header quotes the header, which can be the token. The client drops
+  the original error instead of chaining it.

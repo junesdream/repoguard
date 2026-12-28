@@ -1,6 +1,6 @@
 # Architecture
 
-> Planned design. Only the project setup exists so far.
+> Loading and splitting pull requests (`fetch_pr`) works. The other steps are planned.
 
 ```mermaid
 flowchart LR
