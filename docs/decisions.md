@@ -1,0 +1,45 @@
+# Decisions
+
+Oldest first. Each step records What, Why, Alternative and Learned.
+
+## Step 0: Project setup
+
+**What:** Monorepo with a `backend/` package (uv, src layout), ruff, pytest and GitHub Actions.
+Settings come from `.env` through pydantic-settings.
+
+**Why:**
+- The src layout makes tests import the installed package, not files that happen to be in the
+  working directory.
+- `uv.lock` and `uv sync --locked` give CI the same versions as a local machine.
+- Ruff also runs the bandit rules (`S`), so RepoGuard's own code meets a basic security check.
+- API keys are optional and stored as `SecretStr`. CI runs without secrets, and keys do not show
+  up in logs.
+- CI has read-only permissions, and its actions are pinned to a commit.
+
+**Alternative:** Separate repos for backend and frontend. Rejected, because one repo is easier to
+review and one pull request can change both sides.
+
+**Learned:** An empty `GITHUB_TOKEN=` in a copied `.env` is read as an empty string, not as
+missing. `env_ignore_empty=True` fixes this.
+
+## Step 1: Test cases first
+
+**What:** 12 labeled pull requests in `backend/evals/cases/`, the metrics in
+[evaluation.md](evaluation.md), and a test that checks every case. The team rules live in
+[repoguard-demo](https://github.com/junesdream/repoguard-demo).
+
+**Why:**
+- The labels are fixed before the agent exists, so they cannot be bent to fit its output.
+- The evals use a frozen copy of the demo repo. They run offline, and a later change in the demo
+  repo cannot shift line numbers.
+- Some cases need judgment, not only scanners: no scanner reports the missing owner check (04),
+  the SQL in 08 breaks a rule but is safe, and bandit warns about correct code in 12.
+- The test applies each diff and compares every label with the changed line, because a wrong label
+  would look like a mistake of the agent.
+
+**Alternative:** Run the evals against live pull requests on GitHub. Rejected, because results
+would depend on the network, the API limit and later edits. Real pull requests are only for the
+demo.
+
+**Learned:** A rule such as "every function needs a test" makes labels unclear, since almost every
+case would break it. The demo rules only cover what can be seen in a changed line.
