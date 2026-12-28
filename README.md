@@ -26,6 +26,8 @@ The workflow is a fixed LangGraph graph with a single LLM node (`review_agent`).
 | CLI and API | Runs reviews from the command line or through a FastAPI server with server-sent events, protected by a bearer token |
 | Web frontend | A Next.js page that starts a review, shows its progress and collects the decisions |
 
+![Review findings](docs/screenshots/screenshot-review-findings.png)
+
 ## Quickstart
 
 Requires [uv](https://docs.astral.sh/uv/) and Node 24 or newer.
