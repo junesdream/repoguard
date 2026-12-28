@@ -1,7 +1,10 @@
-"""Load pull requests and files from the GitHub REST API. Only sends GET requests."""
+"""Talk to the GitHub REST API: load pull requests and files, and post one review.
+
+The only request that writes is the POST in create_review.
+"""
 
 import re
-from typing import Self
+from typing import Any, Self
 from urllib.parse import quote
 
 import httpx
@@ -25,6 +28,7 @@ STATUS_MESSAGES = {
     403: "rate limit reached or missing permission",
     404: "not found, or private and not visible to this token",
     406: "the diff is too large",
+    422: "GitHub rejected the content of the request",
     429: "rate limit reached or missing permission",
 }
 
@@ -45,6 +49,12 @@ class PullRequest(BaseModel):
     base_sha: str
     head_sha: str
     diff: ParsedDiff
+
+
+class ReviewComment(BaseModel):
+    path: str
+    line: int  # in the new file
+    body: str
 
 
 def parse_pr_url(url: str) -> tuple[str, str, int]:
@@ -106,11 +116,55 @@ class GitHubClient:
         url = f"/repos/{owner}/{repo}/contents/{quote(path)}"
         return self._get(url, accept=RAW_TYPE, params={"ref": sha}).text
 
+    def create_review(
+        self,
+        pull_request: PullRequest,
+        review_id: str,
+        summary: str,
+        comments: list[ReviewComment],
+    ) -> str:
+        """Post one review with all comments and return its URL.
+
+        Safe to repeat: a hidden marker in the body identifies an earlier attempt.
+        """
+        url = f"/repos/{pull_request.owner}/{pull_request.repo}/pulls/{pull_request.number}"
+        marker = f"<!-- repoguard:{review_id} -->"
+        # Before the head check: a review that is already there stays valid after a push.
+        existing = self._find_review(f"{url}/reviews", marker)
+        if existing is not None:
+            return existing
+        if self._get(url).json()["head"]["sha"] != pull_request.head_sha:
+            raise GitHubError(
+                "The pull request has new commits since the review, nothing was posted. "
+                "Run the review again."
+            )
+        body = {
+            "commit_id": pull_request.head_sha,
+            "event": "COMMENT",  # never approves or blocks the pull request
+            "body": f"{summary}\n\n{marker}",
+            "comments": [{**comment.model_dump(), "side": "RIGHT"} for comment in comments],
+        }
+        return self._send("POST", f"{url}/reviews", json=body).json()["html_url"]
+
+    def _find_review(self, path: str, marker: str) -> str | None:
+        page = 1
+        while True:
+            response = self._get(path, params={"per_page": "100", "page": str(page)})
+            for review in response.json():
+                if marker in (review["body"] or ""):
+                    return review["html_url"]
+            if "next" not in response.links:
+                return None
+            page += 1
+
     def _get(
         self, path: str, accept: str = JSON_TYPE, params: dict[str, str] | None = None
     ) -> httpx.Response:
+        return self._send("GET", path, headers={"Accept": accept}, params=params)
+
+    def _send(self, method: str, path: str, **kwargs: Any) -> httpx.Response:
         try:
-            response = self._http.get(path, headers={"Accept": accept}, params=params)
+            response = self._http.request(method, path, **kwargs)
         except httpx.RequestError as error:
             # "from None": the original message can quote a header, including the token.
             raise GitHubError(

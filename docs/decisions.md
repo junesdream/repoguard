@@ -177,3 +177,30 @@ costs more and adds its own errors. Matching by file, category, line and rule ID
 - `with_structured_output` returns `None` when the model answers without the tool call, and raises
   when the arguments do not fit the schema. Both have to become an error, not an empty list.
 - The result of one run is one sample. A small difference to the last run may be chance.
+
+## Step 8: Graph, human approval and posting
+
+**What:** `repoguard.graph` connects all steps as a LangGraph `StateGraph` with a SQLite
+checkpointer. `repoguard.cli` has `review`, which stops before anything is posted, and `decide`,
+which asks for each verified finding and posts the approved ones as one PR review.
+
+**Why:**
+- A person decides what gets posted. The LLM can be wrong even when a finding is verified.
+- The checkpoint lets the decision happen later, in another process, without paying for the
+  review a second time. A failed post is repeated by running `decide` again.
+- `human_review` only calls `interrupt()`, because the node runs again from the start on resume.
+- The comment has no code quote, which could contain a secret. Text of the LLM is defused (no
+  mentions, HTML, links or images), and the terminal output has no control characters.
+- Before posting, the client looks for the marker of this review and then compares the head.
+  In this order, a retry after a lost response still finds the review if someone pushed since.
+
+**Alternative:** Ask for approval in the same run with `input()`. Rejected, because the result
+would be lost when the process ends, and a web frontend needs the two steps apart.
+
+**Learned:**
+- `Command(resume={0: True})` raises a `TypeError`: LangGraph checks whether the keys of a dict
+  are interrupt IDs and expects strings. The finding index is therefore passed as a string.
+- The checkpoint serializer needs an explicit list of own types (`allowed_msgpack_modules`),
+  otherwise it warns and, in a later version, may refuse to load them.
+- Defusing does not remove a secret that the LLM repeats in its reason. The person who approves
+  has to check this.
