@@ -5,6 +5,7 @@ import re
 from langchain_text_splitters import MarkdownHeaderTextSplitter
 from pydantic import BaseModel
 
+from repoguard.errors import InputError
 from repoguard.github.client import GitHubClient, GitHubError, PullRequest
 
 RULE_FILES = ["CONTRIBUTING.md", "AGENTS.md"]
@@ -67,7 +68,7 @@ def _check_unique_ids(rules: list[Rule]) -> None:
     files: dict[str, str] = {}
     for rule in rules:
         if rule.id in files:
-            raise ValueError(
+            raise InputError(
                 f"Duplicate rule ID {rule.id} in {files[rule.id]} and {rule.file}. "
                 "Every rule needs its own ID."
             )

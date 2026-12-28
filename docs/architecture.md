@@ -1,7 +1,7 @@
 # Architecture
 
-> All steps and the graph that connects them work, used from the command line. A web frontend
-> does not exist yet.
+> All steps and the graph that connects them work, used from the command line or the HTTP API.
+> A web frontend does not exist yet.
 
 ```mermaid
 flowchart LR
@@ -38,3 +38,35 @@ python -m repoguard.cli decide <review-id>  # asks y/N per verified finding, the
   verified finding, the graph ends after `verify`.
 - **Posting:** one review with event `COMMENT` on the reviewed commit. A hidden marker with the
   review-id prevents a second post. If the pull request has new commits, nothing is posted.
+
+## API
+
+`repoguard.api` puts FastAPI on the same graph. `repoguard.workflow` holds what it shares with
+the command line: graph setup, the stage of a review, resuming and safe error messages.
+
+| Endpoint | Result |
+|---|---|
+| `POST /reviews` `{"pr_url": ...}` | `202 {"review_id": ...}`, the graph runs in the background |
+| `GET /reviews/{id}/events` | Server-sent events, from the first one |
+| `POST /reviews/{id}/decision` `{"decisions": {"0": true}}` | `{"review_url": ...}` |
+
+| Event | Data |
+|---|---|
+| `progress` | `node`: a finished node |
+| `findings` | `findings` (with `index`, `verified`, `problems`), `skipped_files`, `failed_files`, `missing_files` |
+| `done` | `review_url`, `null` if nothing was posted |
+| `error` | `message` |
+
+- **Stream:** it ends when the run stops: at the interrupt, at the end or with an error. After a
+  decision, connect again to get `done`. A browser `EventSource` reconnects on its own, so close
+  it after `findings` or `error`. It also uses `error` for connection problems, without data.
+- **Retry:** after a failed post (502), send the same decisions again. Other ones are refused
+  with a 409 that names the saved ones.
+- **Restart:** `findings` and `done` come from the checkpoint. `progress` events are not repeated.
+  An interrupted run is an `error`.
+- **Access:** every request needs `Authorization: Bearer <API_TOKEN>`. Without `API_TOKEN`, all
+  are refused. Only pull requests of `ALLOWED_REPO` are reviewed and posted to. There are no
+  docs pages.
+- **Limits:** one review at a time. The locks live in the process, so run one worker, and do not
+  run `decide` on the command line for a review that the API is posting. Shutting down waits for
+  a running review.

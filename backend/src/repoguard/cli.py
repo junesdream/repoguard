@@ -11,41 +11,24 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 from uuid import uuid4
 
-from langchain_core.runnables import RunnableConfig
 from langgraph.graph.state import CompiledStateGraph
-from langgraph.types import Command
-from pydantic import ValidationError
 
+from repoguard import workflow
 from repoguard.config import get_settings
-from repoguard.github.client import GitHubClient, GitHubError
-from repoguard.graph.graph import build_graph, open_checkpointer
 from repoguard.graph.state import ReviewState
-from repoguard.review.agent import ReviewError, build_model
 from repoguard.review.schemas import VerifiedFinding
-from repoguard.rules.index import RuleIndex
-from repoguard.scanners.bandit import ScannerError
+from repoguard.workflow import Stage, error_message, get_stage, resume_review, review_config
 
 
 @contextmanager
 def open_graph() -> Iterator[CompiledStateGraph]:
-    settings = get_settings()
-    with (
-        GitHubClient(settings.github_token) as client,
-        open_checkpointer(settings.data_dir / "checkpoints.db") as checkpointer,
-    ):
-        yield build_graph(
-            client,
-            lambda: build_model(settings),
-            lambda pr, rules: RuleIndex(
-                settings.data_dir / "chroma", pr.owner, pr.repo, pr.base_sha, rules
-            ),
-            checkpointer,
-        )
+    with workflow.open_graph(get_settings()) as graph:
+        yield graph
 
 
 def run_review(graph: CompiledStateGraph, pr_url: str) -> int:
     review_id = uuid4().hex
-    state = graph.invoke({"pr_url": pr_url}, _config(review_id), durability="sync")
+    state = graph.invoke({"pr_url": pr_url}, review_config(review_id), durability="sync")
     _print_review(state)
     print(f"\nreview-id: {review_id}")
     if any(result.verified for result in state["findings"]):
@@ -56,31 +39,26 @@ def run_review(graph: CompiledStateGraph, pr_url: str) -> int:
 
 
 def run_decide(graph: CompiledStateGraph, review_id: str) -> int:
-    config = _config(review_id)
-    snapshot = graph.get_state(config)
-    if not snapshot.values:
+    snapshot = graph.get_state(review_config(review_id))
+    stage = get_stage(snapshot)
+    if stage is Stage.UNKNOWN:
         print(f"Unknown review-id: {_printable(review_id)}")
         return 1
-    if not snapshot.next:
+    if stage is Stage.FINISHED:
         url = snapshot.values.get("review_url")
         print(f"This review is already finished. {url or 'Nothing was posted.'}")
         return 1
-    if snapshot.next == ("human_review",):
-        resume = Command(resume=_ask(snapshot.values["findings"]))
-    elif snapshot.next == ("post_comments",):
-        print("The decisions are saved, but posting did not finish. Trying again.")
-        resume = None  # continue where the graph stopped
-    else:
-        # Continuing here would run the rest of the review, including the LLM.
+    if stage is Stage.INCOMPLETE:
         print("The review did not finish. Run the review command again.")
         return 1
-    state = graph.invoke(resume, config, durability="sync")
-    print(state["review_url"] or "Nothing approved, nothing was posted.")
+    if stage is Stage.AWAITING_DECISION:
+        decisions = _ask(snapshot.values["findings"])
+    else:
+        print("The decisions are saved, but posting did not finish. Trying again.")
+        decisions = None
+    url = resume_review(graph, review_id, decisions)
+    print(url or "Nothing approved, nothing was posted.")
     return 0
-
-
-def _config(review_id: str) -> RunnableConfig:
-    return {"configurable": {"thread_id": review_id}}
 
 
 def _ask(findings: list[VerifiedFinding]) -> dict[str, bool]:
@@ -141,14 +119,8 @@ def main(argv: list[str] | None = None) -> int:
             return run_decide(graph, args.review_id)
     except (KeyboardInterrupt, EOFError):
         print("\nAborted.")
-    except ValidationError as error:  # its message can quote input values
-        print(f"Error: invalid data ({error.title})")
-    except (GitHubError, ReviewError, ScannerError, ValueError) as error:
-        print(f"Error: {error}")
     except Exception as error:
-        # Messages of other libraries can quote headers or keys, so only the type is shown.
-        status = getattr(error, "status_code", None)
-        print(f"Error: {type(error).__name__}" + (f" (status {status})" if status else ""))
+        print(f"Error: {error_message(error)}")
     return 1
 
 

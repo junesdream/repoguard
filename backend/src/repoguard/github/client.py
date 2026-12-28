@@ -10,6 +10,7 @@ from urllib.parse import quote
 import httpx
 from pydantic import BaseModel, SecretStr
 
+from repoguard.errors import InputError
 from repoguard.github.diff import ParsedDiff, parse_diff
 
 API_URL = "https://api.github.com"
@@ -62,7 +63,7 @@ def parse_pr_url(url: str) -> tuple[str, str, int]:
     match = PR_URL.fullmatch(url)
     if match is None or match["repo"] in {".", ".."}:
         # The URL is not repeated here, because it could contain credentials.
-        raise ValueError(
+        raise InputError(
             "Not a pull request URL. Expected https://github.com/<owner>/<repo>/pull/<number>"
         )
     return match["owner"], match["repo"], int(match["number"])

@@ -23,6 +23,8 @@ class Settings(BaseSettings):
     openrouter_api_key: SecretStr | None = None
     openrouter_model: str = "openai/gpt-6-luna"
     data_dir: Path = REPO_ROOT / "data"
+    api_token: SecretStr | None = None  # without it, the API refuses every request
+    allowed_repo: str = "junesdream/repoguard-demo"  # the only repo the API reviews
 
 
 @lru_cache

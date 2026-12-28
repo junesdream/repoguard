@@ -204,3 +204,34 @@ would be lost when the process ends, and a web frontend needs the two steps apar
   otherwise it warns and, in a later version, may refuse to load them.
 - Defusing does not remove a secret that the LLM repeats in its reason. The person who approves
   has to check this.
+
+## Step 9: API with server-sent events
+
+**What:** `repoguard.api` starts reviews, streams their progress and takes the decisions, on the
+same graph and checkpoint database as the command line. The shared parts moved to
+`repoguard.workflow`.
+
+**Why:**
+- The frontend needs the two steps of Step 8 over HTTP, and a review takes long enough to show
+  progress.
+- SSE, because the data only flows from the server to the client.
+- The API will be public, and a review costs money and can post to GitHub. So there is one token,
+  one allowed repository and one review at a time. One at a time is also needed because
+  detect-secrets has global settings.
+- The token is checked in a middleware, before the body is read, and no new route can forget it.
+- Only error messages of RepoGuard itself reach the client. Others show the type only.
+- What follows the progress is built from the checkpoint, so it is the same after a restart.
+
+**Alternative:**
+- WebSockets. Rejected, because the client has nothing to send during a review.
+- A task queue with workers. Rejected, because one review at a time needs only a thread.
+- `BackgroundTasks` of FastAPI. It ties the run to the request, and `TestClient` waits for it, so
+  "a second review while one runs" could not be tested.
+
+**Learned:**
+- The command line showed every `ValueError` message, but libraries raise subclasses of it. Own
+  input errors are now `InputError`.
+- A stream has already sent status 200, so an unknown id has to be rejected in a dependency.
+- LangGraph saves the decisions before posting, so a retry can only post those. A retry with
+  other decisions gets a 409 that names the saved ones. Ignoring the new ones could post a
+  finding that the person had just rejected.

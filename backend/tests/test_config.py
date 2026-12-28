@@ -2,7 +2,14 @@ import pytest
 
 from repoguard.config import REPO_ROOT, Settings
 
-ENV_VARS = ("GITHUB_TOKEN", "OPENROUTER_API_KEY", "OPENROUTER_MODEL", "DATA_DIR")
+ENV_VARS = (
+    "GITHUB_TOKEN",
+    "OPENROUTER_API_KEY",
+    "OPENROUTER_MODEL",
+    "DATA_DIR",
+    "API_TOKEN",
+    "ALLOWED_REPO",
+)
 
 
 @pytest.fixture(autouse=True)
