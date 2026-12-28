@@ -95,12 +95,6 @@ function Result({
 
   return (
     <div className="space-y-4">
-      {outcome && (
-        <Link href="/" className={`${SKIP_BUTTON} inline-block`}>
-          New review
-        </Link>
-      )}
-
       {warnings.map(
         ([title, files]) =>
           files.length > 0 && (
@@ -130,11 +124,9 @@ function Result({
       ))}
 
       {error && !outcome && <ErrorBox message={error.message} onReload={error.reload} />}
-      {outcome ? (
-        <Outcome url={outcome.review_url} />
-      ) : (
-        ready && (
-          <div>
+      <div>
+        <div className="flex flex-wrap items-start gap-3">
+          {!outcome && ready && (
             <div className="w-full rounded-lg bg-black sm:w-fit">
               <button
                 type="button"
@@ -151,14 +143,21 @@ function Result({
                       : `Post ${count} ${count === 1 ? "comment" : "comments"}`}
               </button>
             </div>
-            {!complete && (
-              <p className="mt-2 w-fit rounded bg-black px-1 text-sm text-zinc-400">
-                Decide on every finding first ({verified.length - decided} left)
-              </p>
-            )}
-          </div>
-        )
-      )}
+          )}
+          <Link
+            href="/"
+            className="inline-block rounded-lg border border-zinc-600 bg-zinc-800 px-4 py-2 font-medium text-zinc-100 hover:bg-zinc-700"
+          >
+            New review
+          </Link>
+        </div>
+        {!outcome && ready && !complete && (
+          <p className="mt-2 w-fit rounded bg-black px-1 text-sm text-zinc-400">
+            Decide on every finding first ({verified.length - decided} left)
+          </p>
+        )}
+        {outcome && <Outcome url={outcome.review_url} />}
+      </div>
     </div>
   );
 }
