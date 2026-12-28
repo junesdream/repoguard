@@ -8,6 +8,8 @@ dependencies = [
     "chromadb>=1.5.9",
     "detect-secrets>=1.5.0",
     "httpx>=0.29.0",
+    "langchain>=1.7.1",
+    "langchain-openai>=1.8.11",
     "langchain-text-splitters>=1.2.0",
     "pydantic-settings>=2.16.4",
     "tokenizers<1", # 1.x breaks the default embedding of chromadb 1.5.9 (enable_truncation)
@@ -37,3 +39,4 @@ select = ["E", "F", "I", "B", "UP", "S"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["evals"] # for case_repo, shared with evals/run_cases.py

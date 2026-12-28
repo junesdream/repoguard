@@ -1,7 +1,8 @@
 # Architecture
 
-> Loading and splitting pull requests (`fetch_pr`), retrieving team rules (`load_rules`) and
-> running the scanners (`run_scanners`) work. The other steps are planned.
+> Loading and splitting pull requests (`fetch_pr`), retrieving team rules (`load_rules`), running
+> the scanners (`run_scanners`) and the review agent (`review_agent`) work. The other steps and the
+> graph that connects them are planned.
 
 ```mermaid
 flowchart LR

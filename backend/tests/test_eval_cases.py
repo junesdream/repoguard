@@ -2,29 +2,18 @@
 
 import json
 import re
-import shutil
-import subprocess
 from collections import Counter
 from pathlib import Path
 
 import pytest
+from case_repo import EVALS, RULE_FILES, apply_diff
 from unidiff import PatchSet
 
-EVALS = Path(__file__).parents[1] / "evals"
 DIFFS = sorted((EVALS / "cases").glob("*.diff"))
-RULE_FILES = ["CONTRIBUTING.md", "AGENTS.md"]
 
 
 def load_expected(diff: Path) -> dict:
     return json.loads(diff.with_suffix(".expected.json").read_text())
-
-
-def apply_diff(diff: Path, tmp_path: Path) -> Path:
-    """Copy the base repo and apply the diff of a case to it."""
-    repo = tmp_path / "repo"
-    shutil.copytree(EVALS / "base_repo", repo)
-    subprocess.run(["git", "apply", str(diff)], cwd=repo, check=True)  # noqa: S603, S607 - fixed command, own files
-    return repo
 
 
 def rule_ids() -> set[str]:

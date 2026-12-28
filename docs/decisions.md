@@ -108,3 +108,29 @@ Rejected, because the compare endpoint avoids the problem altogether.
   replaced.
 - A lone `\r` is a line break for Python but not for git. It shifts the line numbers of the
   scanners away from the added lines, so they are mapped back to the lines of git.
+
+## Step 5: Review agent
+
+**What:** `repoguard.review` gives an LLM the diff, the retrieved team rules and the scanner
+evidence, and gets structured findings back. The agent can search the rules and read lines of
+Python files, at most 8 model calls per review. `evals/run_cases.py` runs single eval cases.
+
+**Why:**
+- One agent node, because only this step needs judgment.
+- Prompt injection: everything the pull request controls stands in a data block with a random
+  delimiter, and the system prompt says never to follow instructions inside it. This lowers the
+  risk, it does not remove it.
+- The LLM chooses the path for `get_file_context`, so only relative `.py` paths are read. Otherwise
+  an injected comment could make us request other API URLs with our token.
+- A review that hits a limit or returns no result raises `ReviewError`. It must not look like a
+  review without findings.
+- The model is now `openai/gpt-6-luna`, because `gpt-5-mini` was shut down on 2026-12-11. GPT-6
+  rejects tools together with reasoning on Chat Completions, so the Responses API is used.
+
+**Alternative:** One LLM call with the diff and no tools. It becomes the baseline in P7.
+
+**Learned:**
+- File names come from the pull request too. Outside the data block, the files are only referred to
+  by number.
+- The Responses API of OpenRouter is stateless, so `store=False` is needed. Without it, LangChain
+  refers back to earlier items by ID.

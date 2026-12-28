@@ -5,7 +5,8 @@ from pathlib import Path
 
 import httpx
 import pytest
-from test_eval_cases import DIFFS, apply_diff
+from case_repo import apply_diff
+from test_eval_cases import DIFFS
 
 from repoguard.github.client import GitHubClient, PullRequest
 from repoguard.github.diff import ChangedFile, DiffLine, Hunk, ParsedDiff, parse_diff

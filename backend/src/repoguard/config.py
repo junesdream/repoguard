@@ -21,7 +21,7 @@ class Settings(BaseSettings):
     # SecretStr keeps the values out of logs and tracebacks.
     github_token: SecretStr | None = None
     openrouter_api_key: SecretStr | None = None
-    openrouter_model: str = "openai/gpt-5-mini"
+    openrouter_model: str = "openai/gpt-6-luna"
     data_dir: Path = REPO_ROOT / "data"
 
 
