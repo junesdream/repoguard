@@ -75,8 +75,9 @@ def test_fetch_pull_request() -> None:
     assert (pull_request.base_sha, pull_request.head_sha) == ("aaa", "bbb")
     assert [file.path for file in pull_request.diff.files] == ["src/shop/payments.py"]
     assert [(request.method, str(request.url)) for request in requests] == [
-        ("GET", "https://api.github.com/repos/octo/shop/pulls/7")
-    ] * 2
+        ("GET", "https://api.github.com/repos/octo/shop/pulls/7"),
+        ("GET", "https://api.github.com/repos/octo/shop/compare/aaa...bbb"),
+    ]
     assert all("Authorization" not in request.headers for request in requests)
 
 

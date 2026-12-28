@@ -85,16 +85,19 @@ class GitHubClient:
 
     def fetch_pull_request(self, url: str) -> PullRequest:
         owner, repo, number = parse_pr_url(url)
-        path = f"/repos/{owner}/{repo}/pulls/{number}"
-        data = self._get(path).json()
-        diff = self._get(path, accept=DIFF_TYPE).text
+        data = self._get(f"/repos/{owner}/{repo}/pulls/{number}").json()
+        base_sha, head_sha = data["base"]["sha"], data["head"]["sha"]
+        # The diff of the pull request URL follows later pushes. Comparing the two commits
+        # keeps the line numbers in step with the files at head_sha.
+        compare = f"/repos/{owner}/{repo}/compare/{base_sha}...{head_sha}"
+        diff = self._get(compare, accept=DIFF_TYPE).text
         return PullRequest(
             owner=owner,
             repo=repo,
             number=number,
             title=data["title"],
-            base_sha=data["base"]["sha"],
-            head_sha=data["head"]["sha"],
+            base_sha=base_sha,
+            head_sha=head_sha,
             diff=parse_diff(diff),
         )
 

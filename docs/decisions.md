@@ -87,3 +87,24 @@ runs without secrets.
   would vanish without an error. Splitting line block by line block keeps both.
 - `tokenize` cannot finish a line such as `run(  # nosec`, but it returns the comment before the
   error, so that comment is kept.
+
+## Step 4: Scanners as evidence
+
+**What:** `repoguard.scanners` runs detect-secrets and bandit over the changed Python files and
+keeps the hits on added lines. A hit is evidence for the LLM, not yet a finding.
+
+**Why:**
+- Existing scanners instead of own regular expressions.
+- The LLM judges, because scanners can be wrong (case 12) and cannot see logic errors (case 04).
+- The pull request cannot switch the scanners off: `# nosec` and `# pragma: allowlist secret`
+  are ignored, the files get own names, and bandit only parses them.
+- The diff and the files come from the same commit.
+
+**Alternative:** Ask for the head SHA again after loading the diff and stop if it changed.
+Rejected, because the compare endpoint avoids the problem altogether.
+
+**Learned:**
+- The message of bandit for a hardcoded password (B105 to B107) quotes the password, so it is
+  replaced.
+- A lone `\r` is a line break for Python but not for git. It shifts the line numbers of the
+  scanners away from the added lines, so they are mapped back to the lines of git.
