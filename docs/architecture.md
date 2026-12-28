@@ -1,6 +1,7 @@
 # Architecture
 
-> Loading and splitting pull requests (`fetch_pr`) works. The other steps are planned.
+> Loading and splitting pull requests (`fetch_pr`) and retrieving team rules (`load_rules`) work.
+> The other steps are planned.
 
 ```mermaid
 flowchart LR

@@ -32,6 +32,10 @@ STATUS_MESSAGES = {
 class GitHubError(Exception):
     """A request to GitHub failed."""
 
+    def __init__(self, message: str, status_code: int | None = None) -> None:
+        super().__init__(message)
+        self.status_code = status_code  # None for network errors
+
 
 class PullRequest(BaseModel):
     owner: str
@@ -111,5 +115,8 @@ class GitHubClient:
             ) from None
         if not response.is_success:
             reason = STATUS_MESSAGES.get(response.status_code, "unexpected response")
-            raise GitHubError(f"GitHub returned {response.status_code} for {path}: {reason}")
+            raise GitHubError(
+                f"GitHub returned {response.status_code} for {path}: {reason}",
+                status_code=response.status_code,
+            )
         return response

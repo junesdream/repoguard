@@ -4,8 +4,13 @@ version = "0.1.0"
 description = "AI pull request review agent with verifiable findings and human approval"
 requires-python = ">=3.13"
 dependencies = [
+    "bandit>=1.9.4",
+    "chromadb>=1.5.9",
+    "detect-secrets>=1.5.0",
     "httpx>=0.29.0",
+    "langchain-text-splitters>=1.2.0",
     "pydantic-settings>=2.16.4",
+    "tokenizers<1", # 1.x breaks the default embedding of chromadb 1.5.9 (enable_truncation)
     "unidiff>=1.0.1",
 ]
 

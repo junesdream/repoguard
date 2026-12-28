@@ -63,3 +63,27 @@ a second format beside the eval cases and has to be paged.
   that way. Without decoding, `schön.py` would be skipped as not being a Python file.
 - An HTTP error for an illegal header quotes the header, which can be the token. The client drops
   the original error instead of chaining it.
+
+## Step 3: Retrieve team rules
+
+**What:** `repoguard.rules` loads `CONTRIBUTING.md` and `AGENTS.md`, stores one chunk per rule in
+Chroma and finds the rules for each changed file from its added lines.
+
+**Why:**
+- A small `CONTRIBUTING.md` would also fit into the prompt as a whole. Retrieval gives each file
+  only the relevant rules, every rule has an ID and a text to quote, and it scales to a whole
+  `docs/` folder.
+- Rules come from the base commit, so a pull request cannot change the rules it is reviewed
+  against.
+- The embedding runs locally: free, without a key, and with the same result in CI.
+
+**Alternative:** Embeddings from an API. Rejected, because they need a key and cost money, and CI
+runs without secrets.
+
+**Learned:**
+- In case 10, `# nosec` gets lost next to the code: a query with the code alone ranks AGENT-01 8th
+  of 10. The comment as its own query ranks it 1st.
+- `MarkdownHeaderTextSplitter` merges neighboring sections with the same heading, so a copied rule
+  would vanish without an error. Splitting line block by line block keeps both.
+- `tokenize` cannot finish a line such as `run(  # nosec`, but it returns the comment before the
+  error, so that comment is kept.
