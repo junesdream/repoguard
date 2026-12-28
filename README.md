@@ -1,59 +1,55 @@
 # RepoGuard
 
-An AI agent that reviews GitHub pull requests for security issues and team rules.
+RepoGuard is an AI agent that reviews GitHub pull requests for security issues and team rules, and posts a review only after a human approves it.
 
-**Problem:** code reviews take time, and security and team rules are easy to miss.
+## Live demo
 
-**Approach:** every finding will carry a file, a line and a source (a quoted team rule or an
-OWASP ID). Code checks that the quotes exist, and nothing is posted before a human approves it.
-
-> Status: early development. The review pipeline, including human approval and posting, works
-> from the command line, over an HTTP API and in a web frontend.
+A live demo is available. It is protected by a password. **Link: to follow.** Ask the maintainer for the password.
 
 ## Setup
 
-Requires [uv](https://docs.astral.sh/uv/).
+Requires [uv](https://docs.astral.sh/uv/) and Node 24 or newer.
 
-```bash
-cp .env.example .env
-cd backend
-uv sync
-uv run ruff check .
-uv run pytest
-```
+1. Create the environment file and fill in the values:
 
-To run the API, set `API_TOKEN` in `.env`. Use one worker only.
+   ```bash
+   cp .env.example .env
+   ```
 
-```bash
-uv run uvicorn repoguard.api.main:app
-```
+2. Install the backend dependencies:
 
-## Web frontend
+   ```bash
+   cd backend
+   uv sync
+   ```
 
-Requires Node 24 or newer. The API above has to run.
+3. Start the API (from `backend/`, with `API_TOKEN` set in `.env`; use one worker only):
 
-```bash
-cd frontend
-cp .env.example .env.local   # set API_TOKEN (as in .env) and UI_PASSWORD
-npm ci
-npm run dev                  # http://localhost:3000
-```
+   ```bash
+   uv run uvicorn repoguard.api.main:app
+   ```
 
-The browser asks for a login: any user name and `UI_PASSWORD`. For production use
-`npm run build` and `npm start`, behind HTTPS, because Basic auth sends the password with
-every request.
+4. In a second terminal, install and start the frontend (copy `frontend/.env.example` to `frontend/.env.local` first and set `API_TOKEN` and `UI_PASSWORD`):
 
-Checks, as in CI:
+   ```bash
+   cd frontend
+   npm install
+   npm run dev
+   ```
 
-```bash
-npm run lint
-npm run typecheck
-npm test
-npm run build
-```
+   Open http://localhost:3000 and log in with any user name and `UI_PASSWORD`.
+
+5. Run the checks (optional):
+
+   ```bash
+   cd backend && uv run ruff check . && uv run pytest
+   ```
+
+## Human approval
+
+Nothing is posted to GitHub without approval. Every review stops at a human review step, and only an approved finding is posted.
 
 ## Docs
 
-- [Architecture](docs/architecture.md)
-- [Decisions](docs/decisions.md)
-- [Evaluation](docs/evaluation.md)
+- [Decisions](docs/decisions.md): what was built at each step, why, and what was learned.
+- [Evaluation](docs/evaluation.md): the labeled test pull requests and the measured results.
