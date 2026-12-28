@@ -73,4 +73,4 @@ Twelve cases are a small sample, so read these numbers as a first measurement. M
 | [Decisions](docs/decisions.md) | What was built at each step, why, and what was learned |
 | [Evaluation](docs/evaluation.md) | Labeled test pull requests, metrics and measured results |
 
- JuNe (@junesdream) – AI Engineering • Software & Full-Stack Development • Electronic Music
+**RainbowDev** (@junesdream) – AI Engineering • Software & Full-Stack Development • Electronic 
