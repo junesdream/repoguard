@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { errorDetail, STEPS, type Findings } from "@/lib/api";
 import { FindingCard } from "./finding-card";
@@ -94,6 +95,12 @@ function Result({
 
   return (
     <div className="space-y-4">
+      {outcome && (
+        <Link href="/" className={`${SKIP_BUTTON} inline-block`}>
+          New review
+        </Link>
+      )}
+
       {warnings.map(
         ([title, files]) =>
           files.length > 0 && (

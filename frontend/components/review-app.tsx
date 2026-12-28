@@ -12,6 +12,16 @@ export function ReviewApp() {
   const [prUrl, setPrUrl] = useState("");
   const [starting, setStarting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [lastId, setLastId] = useState(id);
+
+  // Back on the start page (no id): empty the input. Adjusting state during render avoids an extra effect pass.
+  if (id !== lastId) {
+    setLastId(id);
+    if (id === null) {
+      setPrUrl("");
+      setError(null);
+    }
+  }
 
   async function start(event: FormEvent) {
     event.preventDefault();
