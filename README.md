@@ -45,12 +45,12 @@ uv run uvicorn repoguard.api.main:app   # use one worker only
 
 ```bash
 cd frontend
-cp .env.example .env.local      # set API_TOKEN and UI_PASSWORD
+cp .env.example .env.local      # set API_TOKEN
 npm install
 npm run dev
 ```
 
-Open http://localhost:3000 and log in with any user name and your `UI_PASSWORD`.
+Open http://localhost:3000.
 
 ## Evaluation
 
