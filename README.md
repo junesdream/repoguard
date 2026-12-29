@@ -30,7 +30,7 @@ The workflow is a fixed LangGraph graph with a single LLM node (`review_agent`).
 
 ## Demo
 
-[Watch the demo video](docs/demo.mp4)
+[Watch the demo video](https://github.com/junesdream/repoguard/raw/main/docs/demo.mp4)
 
 ## Quickstart
 
