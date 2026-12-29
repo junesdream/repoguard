@@ -28,6 +28,10 @@ The workflow is a fixed LangGraph graph with a single LLM node (`review_agent`).
 
 ![Review findings](docs/screenshots/screenshot-review-findings.png)
 
+## Demo
+
+[Watch the demo video](docs/demo.mp4)
+
 ## Quickstart
 
 Requires [uv](https://docs.astral.sh/uv/) and Node 24 or newer.
